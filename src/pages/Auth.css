@@ -1,0 +1,174 @@
+/* ===== Shared Auth Form Styles ===== */
+
+.auth-page {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  background: linear-gradient(135deg, #fdf0f4 0%, #fdf6f0 100%);
+}
+
+.auth-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 2.5rem 2rem;
+  width: 100%;
+  max-width: 440px;
+}
+
+.auth-brand {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--color-primary);
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.auth-title {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  color: var(--color-secondary);
+  text-align: center;
+  margin-bottom: 0.35rem;
+}
+
+.auth-subtitle {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+/* ── Form Layout ── */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* ── Field ── */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.field-input {
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+  width: 100%;
+}
+
+.field-input::placeholder {
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
+
+.field-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(194, 96, 122, 0.12);
+}
+
+.field-input-error {
+  border-color: #d64545;
+  background-color: #fff8f8;
+}
+
+.field-input-error:focus {
+  border-color: #d64545;
+  box-shadow: 0 0 0 3px rgba(214, 69, 69, 0.1);
+}
+
+.field-error {
+  font-size: 0.78rem;
+  color: #d64545;
+  margin-top: 0.1rem;
+}
+
+.field-hint {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+  margin-top: 0.1rem;
+  line-height: 1.4;
+}
+
+/* ── Auth-level success banner ── */
+.auth-success {
+  background-color: #f0faf4;
+  border: 1px solid #a8d5b8;
+  border-radius: var(--radius);
+  color: #2d7a4f;
+  font-size: 0.875rem;
+  padding: 0.65rem 0.9rem;
+  text-align: center;
+}
+
+/* ── Auth-level error banner ── */
+.auth-error {
+  background-color: #fff0f0;
+  border: 1px solid #f5c6c6;
+  border-radius: var(--radius);
+  color: #d64545;
+  font-size: 0.875rem;
+  padding: 0.65rem 0.9rem;
+  text-align: center;
+}
+
+/* ── Submit Button ── */
+.auth-submit {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  margin-top: 0.5rem;
+  border-radius: var(--radius);
+}
+
+/* ── Switch Link ── */
+.auth-switch {
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  margin-top: 1.5rem;
+}
+
+.auth-switch a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+/* ── Mobile ── */
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 2rem 1.25rem;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,32 +1,26 @@
+import { useState, useEffect } from 'react'
+import { supabase } from '../lib/supabaseClient'
+import { useAuth } from '../context/AuthContext'
 import './Profile.css'
 
-/* ── Placeholder data ── */
-const PLACEHOLDER_REVIEWS = [
-  {
-    id: 1,
-    product: 'Hydro Boost Water Gel',
-    brand: 'Neutrogena',
-    rating: 5,
-    excerpt: 'This moisturizer completely changed my skincare routine. Lightweight and non-greasy!',
-    date: 'Feb 12, 2026',
-  },
-  {
-    id: 2,
-    product: 'Vitamin C Serum',
-    brand: 'TruSkin',
-    rating: 4,
-    excerpt: 'Noticeably brighter skin after two weeks of use. Mild tingle at first but fades.',
-    date: 'Jan 28, 2026',
-  },
-  {
-    id: 3,
-    product: 'Argan Oil Treatment',
-    brand: 'Moroccanoil',
-    rating: 5,
-    excerpt: 'My hair has never felt this soft. A little goes a very long way.',
-    date: 'Jan 5, 2026',
-  },
-]
+const CATEGORY_KEYWORDS = {
+  Skincare: 'skincare,serum,moisturizer',
+  Makeup: 'makeup,cosmetics,lipstick',
+  Haircare: 'haircare,shampoo,hair',
+  Fragrance: 'perfume,fragrance,bottle',
+  Nails: 'nails,manicure,nail+polish',
+}
+
+function strHash(s) {
+  return Math.abs([...s].reduce((h, c) => Math.imul(31, h) + c.charCodeAt(0) | 0, 0))
+}
+
+function productImageUrl(product) {
+  if (product.image_url) return product.image_url
+  const keywords = CATEGORY_KEYWORDS[product.category] || 'beauty,cosmetics'
+  return `https://loremflickr.com/400/300/${keywords}?lock=${strHash(product.name)}`
+}
+
 
 function StarRating({ rating }) {
   return (
@@ -36,10 +30,78 @@ function StarRating({ rating }) {
   )
 }
 
+function StarPicker({ value, onChange }) {
+  return (
+    <div className="star-picker">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          className={`star-pick-btn${n <= value ? ' active' : ''}`}
+          onClick={() => onChange(n)}
+          aria-label={`${n} star${n > 1 ? 's' : ''}`}
+        >
+          ★
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function Profile() {
-  // TODO: Redirect to sign-in page if no Supabase session
-  // TODO: Fetch logged-in user's profile from Supabase profiles table
-  // TODO: Fetch user's reviews from Supabase reviews table by user_id
+  const { session } = useAuth()
+  const [favorites, setFavorites] = useState([])
+  const [favLoading, setFavLoading] = useState(true)
+  const [reviews, setReviews] = useState([])
+  const [reviewsLoading, setReviewsLoading] = useState(true)
+  const [editingId, setEditingId] = useState(null)
+  const [editRating, setEditRating] = useState(5)
+  const [editBody, setEditBody] = useState('')
+
+  useEffect(() => {
+    if (!session) { setFavLoading(false); setReviewsLoading(false); return }
+
+    async function fetchFavorites() {
+      const { data } = await supabase
+        .from('favorites')
+        .select('product_id, products(*)')
+        .eq('user_id', session.user.id)
+        .order('created_at', { ascending: false })
+      if (data) setFavorites(data.map((f) => f.products))
+      setFavLoading(false)
+    }
+
+    async function fetchReviews() {
+      const { data } = await supabase
+        .from('reviews')
+        .select('*, products(name, brand)')
+        .eq('user_id', session.user.id)
+        .order('created_at', { ascending: false })
+      if (data) setReviews(data)
+      setReviewsLoading(false)
+    }
+
+    fetchFavorites()
+    fetchReviews()
+  }, [session])
+
+  function startEdit(review) {
+    setEditingId(review.id)
+    setEditRating(review.rating)
+    setEditBody(review.body)
+  }
+
+  async function saveEdit(reviewId) {
+    await supabase.from('reviews').update({ rating: editRating, body: editBody }).eq('id', reviewId)
+    setReviews((prev) => prev.map((r) => r.id === reviewId ? { ...r, rating: editRating, body: editBody } : r))
+    setEditingId(null)
+  }
+
+  async function deleteReview(reviewId) {
+    if (!window.confirm('Delete this review?')) return
+    await supabase.from('reviews').delete().eq('id', reviewId)
+    setReviews((prev) => prev.filter((r) => r.id !== reviewId))
+  }
 
   return (
     <div className="profile">
@@ -61,10 +123,9 @@ function Profile() {
         </section>
 
         {/* ── Stats Row ── */}
-        {/* TODO: Replace hardcoded counts with real Supabase aggregates */}
         <section className="profile-stats">
           <div className="stat">
-            <span className="stat-value">12</span>
+            <span className="stat-value">{reviews.length}</span>
             <span className="stat-label">Reviews</span>
           </div>
           <div className="stat-divider" />
@@ -79,27 +140,83 @@ function Profile() {
           </div>
         </section>
 
+        {/* ── Favorites ── */}
+        <section className="my-favorites">
+          <h2 className="section-title">Favorites</h2>
+          {favLoading ? (
+            <p className="empty-state">Loading…</p>
+          ) : favorites.length === 0 ? (
+            <p className="empty-state">No favorites yet. Heart a product on the Discover page!</p>
+          ) : (
+            <div className="favorites-grid">
+              {favorites.map((product) => (
+                <div key={product.id} className="fav-card">
+                  <img
+                    src={productImageUrl(product)}
+                    alt={product.name}
+                    className="fav-card-image"
+                  />
+                  <div className="fav-card-info">
+                    <p className="fav-card-name">{product.name}</p>
+                    <p className="fav-card-brand">{product.brand}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
         {/* ── My Reviews ── */}
         <section className="my-reviews">
           <h2 className="section-title">My Reviews</h2>
-          {/* TODO: Replace placeholder list with real Supabase reviews data */}
-          <div className="review-list">
-            {PLACEHOLDER_REVIEWS.map((review) => (
-              <div key={review.id} className="review-item">
-                <div className="review-item-header">
-                  <div>
-                    <p className="review-product">{review.product}</p>
-                    <p className="review-brand">{review.brand}</p>
+          {reviewsLoading ? (
+            <p className="empty-state">Loading…</p>
+          ) : reviews.length === 0 ? (
+            <p className="empty-state">No reviews yet. Visit a product page to write one!</p>
+          ) : (
+            <div className="review-list">
+              {reviews.map((review) => (
+                <div key={review.id} className="review-item">
+                  <div className="review-item-header">
+                    <div>
+                      <p className="review-product">{review.products?.name}</p>
+                      <p className="review-brand">{review.products?.brand}</p>
+                    </div>
+                    <div className="review-item-meta">
+                      {editingId !== review.id && <StarRating rating={review.rating} />}
+                      <p className="review-date">
+                        {new Date(review.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </p>
+                    </div>
                   </div>
-                  <div className="review-item-meta">
-                    <StarRating rating={review.rating} />
-                    <p className="review-date">{review.date}</p>
-                  </div>
+
+                  {editingId === review.id ? (
+                    <div className="review-edit-form">
+                      <StarPicker value={editRating} onChange={setEditRating} />
+                      <textarea
+                        className="review-textarea"
+                        value={editBody}
+                        onChange={(e) => setEditBody(e.target.value)}
+                        rows={3}
+                      />
+                      <div className="review-edit-actions">
+                        <button className="btn-primary btn-sm" onClick={() => saveEdit(review.id)}>Save</button>
+                        <button className="btn-outline btn-sm" onClick={() => setEditingId(null)}>Cancel</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="review-excerpt">"{review.body}"</p>
+                      <div className="review-actions">
+                        <button className="review-action-btn" onClick={() => startEdit(review)}>Edit</button>
+                        <button className="review-action-btn review-action-delete" onClick={() => deleteReview(review.id)}>Delete</button>
+                      </div>
+                    </>
+                  )}
                 </div>
-                <p className="review-excerpt">"{review.excerpt}"</p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </div>

@@ -9,43 +9,6 @@
   margin-bottom: 1.5rem;
 }
 
-/* ── Search Bar ── */
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  background-color: var(--color-surface);
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 0.55rem 1rem;
-  max-width: 500px;
-  margin-bottom: 1.25rem;
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.2s;
-}
-
-.search-bar:focus-within {
-  border-color: var(--color-primary);
-}
-
-.search-icon {
-  font-size: 1rem;
-  flex-shrink: 0;
-}
-
-.search-input {
-  border: none;
-  outline: none;
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  background: transparent;
-  color: var(--color-text);
-  width: 100%;
-}
-
-.search-input::placeholder {
-  color: var(--color-text-muted);
-}
 
 /* ── Filter Row ── */
 .filter-row {
@@ -93,6 +56,7 @@
   box-shadow: var(--shadow-sm);
   transition: box-shadow 0.2s, transform 0.15s;
   cursor: pointer;
+  position: relative;
 }
 
 .product-card:hover {
@@ -100,11 +64,11 @@
   transform: translateY(-2px);
 }
 
-.product-image-placeholder {
+.product-image {
   width: 100%;
   height: 180px;
-  background-color: var(--color-chip-bg);
-  background-image: linear-gradient(135deg, #f3e8ec 0%, #e8ddd5 100%);
+  object-fit: cover;
+  display: block;
 }
 
 .product-info {
@@ -142,4 +106,41 @@
 .rating-number {
   color: var(--color-text-muted);
   font-size: 0.82rem;
+}
+
+/* ── Heart Button ── */
+.heart-btn {
+  position: absolute;
+  bottom: 0.85rem;
+  right: 0.85rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-muted);
+  transition: transform 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.heart-btn:hover {
+  transform: scale(1.15);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.heart-btn.heart-active {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.loading-text {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
 }
